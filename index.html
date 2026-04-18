@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bengkel Felix – Workshop Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #1a56db;
+  --primary-dark: #1245b5;
+  --primary-light: #e8f0fe;
+  --accent: #f59e0b;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --bg: #f0f4f8;
+  --sidebar-bg: #0f1b2d;
+  --sidebar-text: #94a3b8;
+  --sidebar-active: #1a56db;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --text-muted: #64748b;
+  --header-h: 60px;
+  --sidebar-w: 240px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+ 
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+ 
+/* ── Sidebar ── */
+#sidebar {
+  width: var(--sidebar-w); background: var(--sidebar-bg);
+  position: fixed; top: 0; left: 0; height: 100vh;
+  display: flex; flex-direction: column; z-index: 100;
+  overflow-y: auto;
+}
+.sidebar-logo {
+  padding: 20px 20px 16px; border-bottom: 1px solid rgba(255,255,255,.07);
+}
+.logo-icon {
+  width: 40px; height: 40px; background: var(--primary);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #fff; font-size: 18px;
+  margin-bottom: 8px; letter-spacing: -1px;
+}
+.logo-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: #fff; font-size: 16px; letter-spacing: .2px; }
+.logo-sub { font-size: 11px; color: var(--sidebar-text); margin-top: 2px; }
+ 
+nav { flex: 1; padding: 12px 0; }
+.nav-section { padding: 6px 16px 4px; font-size: 10px; font-weight: 600; color: #475569; letter-spacing: 1px; text-transform: uppercase; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 16px; margin: 1px 8px; border-radius: 8px;
+  color: var(--sidebar-text); font-size: 13.5px; font-weight: 500;
+  cursor: pointer; transition: all .15s;
+}
+.nav-item:hover { background: rgba(255,255,255,.06); color: #e2e8f0; }
+.nav-item.active { background: var(--primary); color: #fff; }
+.nav-item svg { flex-shrink: 0; }
+.sidebar-footer { padding: 16px; border-top: 1px solid rgba(255,255,255,.07); }
+.dev-badge { background: rgba(255,255,255,.05); border-radius: 8px; padding: 10px 12px; }
+.dev-badge p { font-size: 11px; color: #64748b; }
+.dev-badge strong { color: #94a3b8; font-size: 12px; }
+ 
+/* ── Main ── */
+#main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+ 
+/* ── Header ── */
+header {
+  height: var(--header-h); background: var(--card);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 24px;
+  justify-content: space-between; position: sticky; top: 0; z-index: 50;
+}
+.header-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; color: var(--text); }
+.header-right { display: flex; align-items: center; gap: 12px; }
+.header-badge { background: var(--primary-light); color: var(--primary); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+ 
+/* ── Page ── */
+.page { display: none; padding: 24px; }
+.page.active { display: block; }
+.page-header { margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; }
+.page-header h1 { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); }
+.page-header p { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+ 
+/* ── Cards ── */
+.card { background: var(--card); border-radius: 12px; border: 1px solid var(--border); padding: 20px; }
+.card-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+ 
+/* ── Stat cards ── */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--card); border-radius: 12px; border: 1px solid var(--border);
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 8px;
+}
+.stat-label { font-size: 12px; font-weight: 500; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+.stat-value { font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 700; color: var(--text); }
+.stat-sub { font-size: 11px; color: var(--text-muted); }
+.stat-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
+.ic-blue { background: #dbeafe; color: #1d4ed8; }
+.ic-green { background: #d1fae5; color: #065f46; }
+.ic-amber { background: #fef3c7; color: #92400e; }
+.ic-red { background: #fee2e2; color: #991b1b; }
+ 
+/* ── Table ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--border); background: #f8fafc; }
+td { padding: 11px 12px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #f8fafc; }
+ 
+/* ── Badges ── */
+.badge { display: inline-block; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-blue { background: #dbeafe; color: #1e40af; }
+.badge-green { background: #d1fae5; color: #065f46; }
+.badge-amber { background: #fef3c7; color: #92400e; }
+.badge-red { background: #fee2e2; color: #991b1b; }
+.badge-gray { background: #f1f5f9; color: #475569; }
+.badge-purple { background: #ede9fe; color: #5b21b6; }
+ 
+/* ── Buttons ── */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-outline:hover { background: var(--bg); }
+.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+.btn-icon { width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 6px; }
+ 
+/* ── Forms ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; }
+.form-group.full { grid-column: 1 / -1; }
+label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .4px; }
+input, select, textarea {
+  padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
+  font-size: 13px; font-family: inherit; color: var(--text);
+  background: #fff; transition: border .15s; outline: none; width: 100%;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,86,219,.1); }
+input.error, select.error { border-color: var(--danger); }
+.error-msg { font-size: 11px; color: var(--danger); margin-top: 2px; }
+textarea { resize: vertical; min-height: 80px; }
+ 
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(15,27,45,.55);
+  display: flex; align-items: flex-start; justify-content: center;
+  z-index: 999; padding: 40px 20px; overflow-y: auto;
+  opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--card); border-radius: 16px; width: 100%; max-width: 680px;
+  border: 1px solid var(--border); transform: translateY(-12px); transition: transform .2s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-header { padding: 20px 24px 0; display: flex; align-items: center; justify-content: space-between; }
+.modal-header h2 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; }
+.modal-body { padding: 20px 24px; }
+.modal-footer { padding: 0 24px 20px; display: flex; gap: 10px; justify-content: flex-end; }
+.close-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+ 
+/* ── Section divider ── */
+.section-divider { font-size: 12px; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: .5px; padding: 12px 0 8px; border-top: 1px solid var(--border); margin-top: 12px; }
+ 
+/* ── Sparepart row ── */
+.sp-row { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+ 
+/* ── Toast ── */
+#toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: #1e293b; color: #fff; padding: 12px 20px; border-radius: 10px;
+  font-size: 13px; font-weight: 500; z-index: 9999;
+  transform: translateY(100px); opacity: 0; transition: all .3s;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+ 
+/* ── Queue status ── */
+.status-waiting { color: #92400e; background: #fef3c7; }
+.status-in-progress { color: #1e40af; background: #dbeafe; }
+.status-done { color: #065f46; background: #d1fae5; }
+ 
+/* ── Welcome banner ── */
+.welcome-banner {
+  background: linear-gradient(135deg, #1a56db 0%, #1245b5 100%);
+  border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+  display: flex; align-items: center; justify-content: space-between; color: #fff;
+}
+.welcome-banner h2 { font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700; }
+.welcome-banner p { font-size: 13px; opacity: .8; margin-top: 4px; }
+.banner-icon { font-size: 48px; opacity: .25; }
+ 
+/* ── Two cols ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+ 
+/* ── Footer ── */
+footer {
+  margin-top: auto; padding: 14px 24px;
+  background: var(--card); border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--text-muted);
+}
+footer strong { color: var(--text); }
+ 
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+</style>
+</head>
+<body>
+ 
+<!-- ── SIDEBAR ── -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">BF</div>
+    <div class="logo-title">Bengkel Felix</div>
+    <div class="logo-sub">Workshop Management System</div>
+  </div>
+  <nav>
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" onclick="showPage('dashboard')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-section">Customers</div>
+    <div class="nav-item" onclick="showPage('customers')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Customers
+    </div>
+    <div class="nav-item" onclick="showPage('vehicles')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v5"/><circle cx="7.5" cy="17.5" r="1.5"/><path d="M20.5 17.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0"/><path d="M14 17h-4"/></svg>
+      Vehicles
+    </div>
+    <div class="nav-section">Operations</div>
+    <div class="nav-item" onclick="showPage('transactions')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Transactions
+    </div>
+    <div class="nav-item" onclick="showPage('queue')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Service Queue
+    </div>
+    <div class="nav-section">Inventory</div>
+    <div class="nav-item" onclick="showPage('spareparts')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41"/><path d="M20 12h2"/><path d="M17.66 17.66l1.41 1.41"/><path d="M12 20v2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M2 12h2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M12 2v2"/></svg>
+      Spareparts
+    </div>
+    <div class="nav-item" onclick="showPage('mechanics')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      Mechanics
+    </div>
+    <div class="nav-section">Partners</div>
+    <div class="nav-item" onclick="showPage('partners')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Partner Workshops
+    </div>
+    <div class="nav-item" onclick="showPage('history')">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Service History
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="dev-badge">
+      <strong>Felix Satya</strong>
+      <p>NIM: 2422121745</p>
+    </div>
+  </div>
+</aside>
+ 
+<!-- ── MAIN ── -->
+<div id="main">
+  <header>
+    <div>
+      <div class="header-title">Bengkel Felix – Workshop Management System</div>
+    </div>
+    <div class="header-right">
+      <span class="header-badge" id="header-date"></span>
+    </div>
+  </header>
+ 
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div style="padding: 24px;">
+      <div class="welcome-banner">
+        <div>
+          <h2>Welcome to Bengkel Felix Management System</h2>
+          <p>Manage your workshop efficiently — transactions, queue, spareparts, and more.</p>
+        </div>
+        <div class="banner-icon">🔧</div>
+      </div>
+      <div class="stats-grid" id="dash-stats"></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            Active Queue
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>No.</th><th>Plate</th><th>Service</th><th>Status</th></tr></thead>
+              <tbody id="dash-queue"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            Recent Transactions
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Customer</th><th>Type</th><th>Total</th></tr></thead>
+              <tbody id="dash-txn"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- CUSTOMERS -->
+  <div class="page" id="page-customers">
+    <div style="padding: 24px;">
+      <div class="page-header">
+        <div><h1>Customers</h1><p>Manage customer database</p></div>
+        <button class="btn btn-primary" onclick="openModal('modal-customer')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Customer
+        </button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Actions</th></tr></thead>
+            <tbody id="tbl-customers"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- VEHICLES -->
+  <div class="page" id="page-vehicles">
+    <div style="padding: 24px;">
+      <div class="page-header">
+        <div><h1>Vehicles</h1><p>Customer vehicle registry</p></div>
+        <button class="btn btn-primary" onclick="openModal('modal-vehicle')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Vehicle
+        </button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Customer</th><th>Plate</th><th>Brand</th><th>Model</th><th>Year</th><th>Color</th><th>Actions</th></tr></thead>
+            <tbody id="tbl-vehicles"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- TRANSACTIONS -->
+  <div class="page" id="page-transactions">
+    <div style="padding: 24px;">
+      <div class="page-header">
+        <div><h1>Transactions</h1><p>Service transactions and payments</p></div>
+        <button class="btn btn-primary" onclick="openModal('modal-transaction')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Transaction
+        </button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Date</th><th>Customer</th><th>Vehicle</th><th>Service Type</th><th>Total</th><th>DP</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="tbl-transactions"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- QUEUE -->
+  <div class="page" id="page-queue">
+    <div style="padding: 24px;">
+      <div class="page-header">
+        <div><h1>Service Queue</h1><p>Real-time workshop queue management</p></div>
+      </div>
+      <div class="three-col" id="queue-columns">
+        <div class="card">
+          <div class="card-title" style="color: #92400e;">⏳ Waiting</div>
+          <div id="q-waiting"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color: #1e40af;">🔧 In Progress</div>
+          <div id="q-inprogress"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="color: #065f46;">✅ Done</div>
+          <div id="q-done"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- SPAREPARTS -->
+  <div class="page" id="page-spareparts">
+    <div style="padding: 24px;">
+      <div class="page-header">
+        <div><h1>Spareparts</h1><p>Inventory and pricing</p></div>
+        <button class="btn btn-primary" onclick="openModal('modal-sparepart')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Sparepart
+        </button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+            <tbody id="tbl-spareparts"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- MECHANICS -->
+  <div class="page" id="page-mechanics">
+    <div style="padding: 24px;">
+      <div class="page-header">
+        <div><h1>Mechanics</h1><p>Workshop staff management</p></div>
+        <button class="btn btn-primary" onclick="openModal('modal-mechanic')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Mechanic
+        </button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Specialization</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="tbl-mechanics"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- PARTNERS -->
+  <div class="page" id="page-partners">
+    <div style="padding: 24px;">
+      <div class="page-header">
+        <div><h1>Partner Workshops</h1><p>Outsource service partners</p></div>
+        <button class="btn btn-primary" onclick="openModal('modal-partner')">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Partner
+        </button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Address</th><th>Contact</th><th>Specialization</th><th>Actions</th></tr></thead>
+            <tbody id="tbl-partners"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- HISTORY -->
+  <div class="page" id="page-history">
+    <div style="padding: 24px;">
+      <div class="page-header">
+        <div><h1>Service History</h1><p>Complete service log</p></div>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>TXN ID</th><th>Customer</th><th>Vehicle</th><th>Services</th><th>Spareparts</th><th>Mechanic</th><th>Total</th></tr></thead>
+            <tbody id="tbl-history"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <footer>
+    <div>© 2025 <strong>Bengkel Felix</strong> — All Rights Reserved</div>
+    <div>Developed by <strong>Felix Satya</strong> &nbsp;|&nbsp; NIM: <strong>2422121745</strong></div>
+  </footer>
+</div>
+ 
+<!-- ══ MODALS ══ -->
+ 
+<!-- Customer Modal -->
+<div class="modal-overlay" id="modal-customer">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-customer-title">Add Customer</h2>
+      <button class="close-btn" onclick="closeModal('modal-customer')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Full Name *</label><input id="c-name" placeholder="Customer name"><span class="error-msg" id="c-name-err"></span></div>
+        <div class="form-group"><label>Phone *</label><input id="c-phone" placeholder="+62..."><span class="error-msg" id="c-phone-err"></span></div>
+        <div class="form-group"><label>Email</label><input id="c-email" placeholder="email@example.com"></div>
+        <div class="form-group"><label>ID Card (KTP)</label><input id="c-ktp" placeholder="16-digit KTP"></div>
+        <div class="form-group full"><label>Address</label><textarea id="c-address" placeholder="Full address"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-customer')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCustomer()">Save Customer</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- Vehicle Modal -->
+<div class="modal-overlay" id="modal-vehicle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-vehicle-title">Add Vehicle</h2>
+      <button class="close-btn" onclick="closeModal('modal-vehicle')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label>Customer *</label><select id="v-customer"><option value="">-- Select Customer --</option></select><span class="error-msg" id="v-customer-err"></span></div>
+        <div class="form-group"><label>License Plate *</label><input id="v-plate" placeholder="B 1234 ABC"><span class="error-msg" id="v-plate-err"></span></div>
+        <div class="form-group"><label>Brand *</label><select id="v-brand">
+          <option value="">-- Select Brand --</option>
+          <option>Toyota</option><option>Honda</option><option>Suzuki</option><option>Mitsubishi</option>
+          <option>Daihatsu</option><option>Nissan</option><option>Isuzu</option><option>BMW</option>
+          <option>Mercedes-Benz</option><option>Hyundai</option><option>Kia</option><option>Wuling</option>
+        </select><span class="error-msg" id="v-brand-err"></span></div>
+        <div class="form-group"><label>Model *</label><input id="v-model" placeholder="Avanza, Civic..."><span class="error-msg" id="v-model-err"></span></div>
+        <div class="form-group"><label>Year</label><input id="v-year" type="number" placeholder="2020"></div>
+        <div class="form-group"><label>Color</label><input id="v-color" placeholder="White, Black..."></div>
+        <div class="form-group"><label>Engine CC</label><input id="v-engine" placeholder="1500"></div>
+        <div class="form-group"><label>Fuel Type</label><select id="v-fuel">
+          <option>Gasoline</option><option>Diesel</option><option>Electric</option><option>Hybrid</option>
+        </select></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-vehicle')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveVehicle()">Save Vehicle</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- Transaction Modal -->
+<div class="modal-overlay" id="modal-transaction">
+  <div class="modal" style="max-width: 780px;">
+    <div class="modal-header">
+      <h2 id="modal-txn-title">New Transaction</h2>
+      <button class="close-btn" onclick="closeModal('modal-transaction')">✕</button>
+    </div>
+    <div class="modal-body">
+ 
+      <!-- Step 1: Basic Info & Payment -->
+      <div id="txn-step1">
+        <div class="section-divider" style="border-top: none; margin-top: 0; padding-top: 0;">Step 1 — Customer & Payment (Required First)</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Customer *</label><select id="t-customer" onchange="filterVehicles()"><option value="">-- Select --</option></select><span class="error-msg" id="t-customer-err"></span></div>
+          <div class="form-group"><label>Vehicle *</label><select id="t-vehicle"><option value="">-- Select Customer First --</option></select><span class="error-msg" id="t-vehicle-err"></span></div>
+          <div class="form-group"><label>Mechanic</label><select id="t-mechanic"><option value="">-- Select Mechanic --</option></select></div>
+          <div class="form-group"><label>Date *</label><input id="t-date" type="date"><span class="error-msg" id="t-date-err"></span></div>
+        </div>
+ 
+        <div class="section-divider">💳 Payment (Process Before Service)</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Payment Type *</label>
+            <select id="t-pay-type" onchange="updatePaymentFields()">
+              <option value="">-- Select --</option>
+              <option value="dp">Down Payment (DP)</option>
+              <option value="full">Full Payment</option>
+            </select><span class="error-msg" id="t-paytype-err"></span>
+          </div>
+          <div class="form-group"><label>Payment Method</label>
+            <select id="t-pay-method">
+              <option value="cash">Cash</option>
+              <option value="transfer">Bank Transfer</option>
+              <option value="qris">QRIS</option>
+              <option value="credit">Credit Card</option>
+            </select>
+          </div>
+          <div class="form-group" id="dp-field" style="display:none;"><label>DP Amount (Rp) *</label><input id="t-dp" type="number" placeholder="0" oninput="calcTotal()"><span class="error-msg" id="t-dp-err"></span></div>
+          <div class="form-group"><label>Insurance (optional)</label><input id="t-insurance" placeholder="Insurance company name"></div>
+          <div class="form-group full"><label>Notes</label><textarea id="t-notes" placeholder="Additional notes..." style="min-height:60px;"></textarea></div>
+        </div>
+ 
+        <div class="section-divider">🔧 Service Type *</div>
+        <div class="form-group" style="margin-bottom:12px;">
+          <label>Select Service Type</label>
+          <select id="t-service-type" onchange="renderServiceFields()">
+            <option value="">-- Select Service Type --</option>
+            <option value="normal">Normal Service</option>
+            <option value="heavy">Heavy Service (Accident)</option>
+            <option value="outsource">Outsource Service</option>
+          </select>
+          <span class="error-msg" id="t-svctype-err"></span>
+        </div>
+ 
+        <!-- Normal Service -->
+        <div id="svc-normal" style="display:none;">
+          <div class="form-grid">
+            <div class="form-group"><label>Service Package *</label>
+              <select id="t-normal-pkg" onchange="normalPkgPrice()">
+                <option value="">-- Select Package --</option>
+                <option value="oil|85000">Oil Change + Service — Rp 85,000</option>
+                <option value="tuneup|250000">Tune Up (Gasoline) — Rp 250,000</option>
+                <option value="tuneup-diesel|350000">Tune Up (Diesel) — Rp 350,000</option>
+                <option value="ac-service|200000">AC Service — Rp 200,000</option>
+                <option value="brake-check|120000">Brake Check & Clean — Rp 120,000</option>
+                <option value="engine-wash|150000">Engine Wash — Rp 150,000</option>
+                <option value="full-service|450000">Full Service Package — Rp 450,000</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Service Price (Rp)</label><input id="t-normal-price" type="number" readonly style="background:#f8fafc;"></div>
+          </div>
+        </div>
+ 
+        <!-- Heavy Service -->
+        <div id="svc-heavy" style="display:none;">
+          <div class="form-grid">
+            <div class="form-group"><label>Damage Description *</label><textarea id="t-heavy-desc" placeholder="Describe the accident/damage..."></textarea></div>
+            <div class="form-group"><label>Estimation (Rp) *</label><input id="t-heavy-est" type="number" placeholder="0" oninput="calcTotal()"></div>
+          </div>
+          <label style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;">Service Phases</label>
+          <div id="heavy-phases" style="margin-top:8px;"></div>
+          <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="addHeavyPhase()">+ Add Phase</button>
+        </div>
+ 
+        <!-- Outsource Service -->
+        <div id="svc-outsource" style="display:none;">
+          <div class="form-grid">
+            <div class="form-group"><label>Partner Workshop *</label><select id="t-partner"><option value="">-- Select Partner --</option></select><span class="error-msg" id="t-partner-err"></span></div>
+            <div class="form-group"><label>Problem Description *</label><textarea id="t-out-desc" placeholder="Why outsourcing..."></textarea></div>
+            <div class="form-group"><label>Customer Charge (Rp) *</label><input id="t-out-customer" type="number" placeholder="0" oninput="calcOutsourceMargin()"></div>
+            <div class="form-group"><label>Cost to Partner (Rp) *</label><input id="t-out-partner" type="number" placeholder="0" oninput="calcOutsourceMargin()"></div>
+            <div class="form-group"><label>Margin / Profit (Rp)</label><input id="t-out-margin" type="number" readonly style="background:#f8fafc;"></div>
+          </div>
+        </div>
+ 
+        <div class="section-divider">🔩 Spareparts Used</div>
+        <div id="sparepart-rows"></div>
+        <button class="btn btn-outline btn-sm" onclick="addSparepartRow()">+ Add Sparepart</button>
+ 
+        <div class="section-divider">💰 Total Summary</div>
+        <div style="background:#f8fafc;border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
+          <span style="color:var(--text-muted);">Service Cost</span><span id="sum-service" style="text-align:right;font-weight:600;">Rp 0</span>
+          <span style="color:var(--text-muted);">Spareparts Total</span><span id="sum-spareparts" style="text-align:right;font-weight:600;">Rp 0</span>
+          <span style="color:var(--text-muted);">Down Payment</span><span id="sum-dp" style="text-align:right;font-weight:600;color:var(--success);">Rp 0</span>
+          <span style="font-weight:700;font-size:14px;">Grand Total</span><span id="sum-total" style="text-align:right;font-weight:700;font-size:14px;color:var(--primary);">Rp 0</span>
+          <span style="color:var(--text-muted);">Remaining Balance</span><span id="sum-balance" style="text-align:right;font-weight:600;color:var(--danger);">Rp 0</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-transaction')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTransaction()">Save Transaction</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- Sparepart Modal -->
+<div class="modal-overlay" id="modal-sparepart">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h2 id="modal-sp-title">Add Sparepart</h2>
+      <button class="close-btn" onclick="closeModal('modal-sparepart')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label>Name *</label><input id="sp-name" placeholder="Sparepart name"><span class="error-msg" id="sp-name-err"></span></div>
+        <div class="form-group"><label>Price (Rp) *</label><input id="sp-price" type="number" placeholder="0"><span class="error-msg" id="sp-price-err"></span></div>
+        <div class="form-group"><label>Stock</label><input id="sp-stock" type="number" placeholder="0"></div>
+        <div class="form-group full"><label>Category</label>
+          <select id="sp-cat">
+            <option value="engine">Engine</option><option value="brakes">Brakes</option>
+            <option value="electrical">Electrical</option><option value="filters">Filters</option>
+            <option value="body">Body</option><option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-sparepart')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveSparepart()">Save Sparepart</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- Mechanic Modal -->
+<div class="modal-overlay" id="modal-mechanic">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h2 id="modal-mec-title">Add Mechanic</h2>
+      <button class="close-btn" onclick="closeModal('modal-mechanic')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label>Full Name *</label><input id="mec-name" placeholder="Mechanic name"><span class="error-msg" id="mec-name-err"></span></div>
+        <div class="form-group"><label>Phone *</label><input id="mec-phone" placeholder="+62..."><span class="error-msg" id="mec-phone-err"></span></div>
+        <div class="form-group"><label>Specialization</label>
+          <select id="mec-spec">
+            <option>General</option><option>Engine</option><option>Electrical</option>
+            <option>Body & Paint</option><option>AC & Cooling</option><option>Brakes</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Status</label>
+          <select id="mec-status"><option value="available">Available</option><option value="busy">Busy</option><option value="off">Off Duty</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-mechanic')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMechanic()">Save Mechanic</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- Partner Modal -->
+<div class="modal-overlay" id="modal-partner">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <h2 id="modal-par-title">Add Partner Workshop</h2>
+      <button class="close-btn" onclick="closeModal('modal-partner')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full"><label>Workshop Name *</label><input id="par-name" placeholder="Workshop name"><span class="error-msg" id="par-name-err"></span></div>
+        <div class="form-group full"><label>Address *</label><textarea id="par-addr" placeholder="Full address" style="min-height:60px;"><span class="error-msg" id="par-addr-err"></span></textarea></div>
+        <div class="form-group"><label>Contact *</label><input id="par-contact" placeholder="+62..."><span class="error-msg" id="par-contact-err"></span></div>
+        <div class="form-group"><label>Specialization</label><input id="par-spec" placeholder="e.g. Body Repair"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-partner')">Cancel</button>
+      <button class="btn btn-primary" onclick="savePartner()">Save Partner</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- Transaction Detail Modal -->
+<div class="modal-overlay" id="modal-txn-detail">
+  <div class="modal" style="max-width:640px;">
+    <div class="modal-header">
+      <h2>Transaction Detail</h2>
+      <button class="close-btn" onclick="closeModal('modal-txn-detail')">✕</button>
+    </div>
+    <div class="modal-body" id="txn-detail-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-txn-detail')">Close</button>
+    </div>
+  </div>
+</div>
+ 
+<div id="toast"></div>
+ 
+<script>
+// ══════════════════════════════════════════
+//  DATA LAYER
+// ══════════════════════════════════════════
+const DB = {
+  get(k){ try{ return JSON.parse(localStorage.getItem('bf_'+k)||'[]'); }catch(e){ return []; } },
+  set(k,v){ localStorage.setItem('bf_'+k, JSON.stringify(v)); },
+  nextId(k){ const d=DB.get(k); return d.length ? Math.max(...d.map(x=>x.id))+1 : 1; }
+};
+ 
+// Seed default spareparts if empty
+function seedDefaults(){
+  if(!DB.get('spareparts').length){
+    DB.set('spareparts',[
+      {id:1,name:'Engine Oil (Synthetic)',price:85000,stock:50,cat:'engine'},
+      {id:2,name:'Engine Oil (Mineral)',price:45000,stock:80,cat:'engine'},
+      {id:3,name:'Brake Pad (Front)',price:180000,stock:20,cat:'brakes'},
+      {id:4,name:'Brake Pad (Rear)',price:150000,stock:20,cat:'brakes'},
+      {id:5,name:'Air Filter',price:95000,stock:30,cat:'filters'},
+      {id:6,name:'Oil Filter',price:35000,stock:40,cat:'filters'},
+      {id:7,name:'Spark Plug (x4)',price:120000,stock:25,cat:'engine'},
+      {id:8,name:'Battery 45Ah',price:650000,stock:10,cat:'electrical'},
+      {id:9,name:'Battery 60Ah',price:850000,stock:8,cat:'electrical'},
+      {id:10,name:'Brake Fluid',price:55000,stock:15,cat:'brakes'},
+      {id:11,name:'Radiator Coolant',price:75000,stock:20,cat:'engine'},
+      {id:12,name:'Timing Belt',price:320000,stock:12,cat:'engine'},
+    ]);
+  }
+  if(!DB.get('mechanics').length){
+    DB.set('mechanics',[
+      {id:1,name:'Budi Santoso',phone:'081234567890',spec:'Engine',status:'available'},
+      {id:2,name:'Agus Prabowo',phone:'082345678901',spec:'Electrical',status:'available'},
+      {id:3,name:'Dedi Kurniawan',phone:'083456789012',spec:'Body & Paint',status:'busy'},
+    ]);
+  }
+}
+ 
+// ══════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════
+function fmt(n){ return 'Rp '+Number(n||0).toLocaleString('id-ID'); }
+function today(){ return new Date().toISOString().split('T')[0]; }
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.style.background=type==='success'?'#10b981':'#ef4444';
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000);
+}
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(x=>{ if(x.getAttribute('onclick')==="showPage('"+p+"')") x.classList.add('active'); });
+  renders[p]&&renders[p]();
+}
+ 
+function validate(rules){
+  let ok=true;
+  rules.forEach(({id,errId,msg,check})=>{
+    const el=document.getElementById(id);
+    const em=document.getElementById(errId);
+    const val=el?el.value.trim():'';
+    if(check?!check(val):!val){ if(em)em.textContent=msg||'Required'; if(el)el.classList.add('error'); ok=false; }
+    else{ if(em)em.textContent=''; if(el)el.classList.remove('error'); }
+  });
+  return ok;
+}
+ 
+// ══════════════════════════════════════════
+//  CUSTOMERS
+// ══════════════════════════════════════════
+let editCustomerId=null;
+function saveCustomer(){
+  if(!validate([
+    {id:'c-name',errId:'c-name-err',msg:'Name required'},
+    {id:'c-phone',errId:'c-phone-err',msg:'Phone required'}
+  ])) return;
+  const data=DB.get('customers');
+  const obj={
+    id:editCustomerId||DB.nextId('customers'),
+    name:document.getElementById('c-name').value.trim(),
+    phone:document.getElementById('c-phone').value.trim(),
+    email:document.getElementById('c-email').value.trim(),
+    ktp:document.getElementById('c-ktp').value.trim(),
+    address:document.getElementById('c-address').value.trim(),
+  };
+  if(editCustomerId){ const i=data.findIndex(x=>x.id===editCustomerId); data[i]=obj; }
+  else data.push(obj);
+  DB.set('customers',data); editCustomerId=null;
+  closeModal('modal-customer'); renderCustomers(); showToast('Customer saved!');
+}
+function editCustomer(id){
+  const c=DB.get('customers').find(x=>x.id===id); editCustomerId=id;
+  document.getElementById('modal-customer-title').textContent='Edit Customer';
+  document.getElementById('c-name').value=c.name;
+  document.getElementById('c-phone').value=c.phone;
+  document.getElementById('c-email').value=c.email;
+  document.getElementById('c-ktp').value=c.ktp;
+  document.getElementById('c-address').value=c.address;
+  openModal('modal-customer');
+}
+function deleteCustomer(id){
+  if(!confirm('Delete this customer?')) return;
+  DB.set('customers',DB.get('customers').filter(x=>x.id!==id));
+  renderCustomers(); showToast('Customer deleted','error');
+}
+function renderCustomers(){
+  const data=DB.get('customers');
+  const tbody=document.getElementById('tbl-customers');
+  tbody.innerHTML=data.length?data.map(c=>`
+    <tr>
+      <td><span class="badge badge-gray">C${String(c.id).padStart(3,'0')}</span></td>
+      <td style="font-weight:600;">${c.name}</td>
+      <td>${c.phone}</td>
+      <td>${c.email||'—'}</td>
+      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.address||'—'}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="editCustomer(${c.id})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCustomer(${c.id})">Del</button>
+      </td>
+    </tr>
+  `).join(''):`<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:30px;">No customers yet</td></tr>`;
+}
+ 
+// ══════════════════════════════════════════
+//  VEHICLES
+// ══════════════════════════════════════════
+let editVehicleId=null;
+function saveVehicle(){
+  if(!validate([
+    {id:'v-customer',errId:'v-customer-err',msg:'Select customer'},
+    {id:'v-plate',errId:'v-plate-err',msg:'Plate required'},
+    {id:'v-brand',errId:'v-brand-err',msg:'Select brand'},
+    {id:'v-model',errId:'v-model-err',msg:'Model required'},
+  ])) return;
+  const data=DB.get('vehicles');
+  const cId=parseInt(document.getElementById('v-customer').value);
+  const cust=DB.get('customers').find(x=>x.id===cId);
+  const obj={
+    id:editVehicleId||DB.nextId('vehicles'),
+    customerId:cId, customerName:cust?cust.name:'',
+    plate:document.getElementById('v-plate').value.trim().toUpperCase(),
+    brand:document.getElementById('v-brand').value,
+    model:document.getElementById('v-model').value.trim(),
+    year:document.getElementById('v-year').value,
+    color:document.getElementById('v-color').value.trim(),
+    engine:document.getElementById('v-engine').value.trim(),
+    fuel:document.getElementById('v-fuel').value,
+  };
+  if(editVehicleId){ const i=data.findIndex(x=>x.id===editVehicleId); data[i]=obj; }
+  else data.push(obj);
+  DB.set('vehicles',data); editVehicleId=null;
+  closeModal('modal-vehicle'); renderVehicles(); showToast('Vehicle saved!');
+}
+function editVehicle(id){
+  const v=DB.get('vehicles').find(x=>x.id===id); editVehicleId=id;
+  document.getElementById('modal-vehicle-title').textContent='Edit Vehicle';
+  populateCustomerDropdown('v-customer');
+  document.getElementById('v-customer').value=v.customerId;
+  document.getElementById('v-plate').value=v.plate;
+  document.getElementById('v-brand').value=v.brand;
+  document.getElementById('v-model').value=v.model;
+  document.getElementById('v-year').value=v.year;
+  document.getElementById('v-color').value=v.color;
+  document.getElementById('v-engine').value=v.engine;
+  document.getElementById('v-fuel').value=v.fuel;
+  openModal('modal-vehicle');
+}
+function deleteVehicle(id){
+  if(!confirm('Delete this vehicle?')) return;
+  DB.set('vehicles',DB.get('vehicles').filter(x=>x.id!==id));
+  renderVehicles(); showToast('Vehicle deleted','error');
+}
+function renderVehicles(){
+  const data=DB.get('vehicles');
+  const tbody=document.getElementById('tbl-vehicles');
+  tbody.innerHTML=data.length?data.map(v=>`
+    <tr>
+      <td><span class="badge badge-gray">V${String(v.id).padStart(3,'0')}</span></td>
+      <td>${v.customerName}</td>
+      <td><strong>${v.plate}</strong></td>
+      <td>${v.brand}</td>
+      <td>${v.model}</td>
+      <td>${v.year||'—'}</td>
+      <td>${v.color||'—'}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="editVehicle(${v.id})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteVehicle(${v.id})">Del</button>
+      </td>
+    </tr>
+  `).join(''):`<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:30px;">No vehicles yet</td></tr>`;
+}
+ 
+// ══════════════════════════════════════════
+//  TRANSACTIONS
+// ══════════════════════════════════════════
+function filterVehicles(){
+  const cId=parseInt(document.getElementById('t-customer').value);
+  const vSel=document.getElementById('t-vehicle');
+  vSel.innerHTML='<option value="">-- Select Vehicle --</option>';
+  DB.get('vehicles').filter(v=>v.customerId===cId).forEach(v=>{
+    vSel.innerHTML+=`<option value="${v.id}">${v.plate} — ${v.brand} ${v.model}</option>`;
+  });
+}
+ 
+function renderServiceFields(){
+  const t=document.getElementById('t-service-type').value;
+  document.getElementById('svc-normal').style.display=t==='normal'?'block':'none';
+  document.getElementById('svc-heavy').style.display=t==='heavy'?'block':'none';
+  document.getElementById('svc-outsource').style.display=t==='outsource'?'block':'none';
+  calcTotal();
+}
+ 
+function normalPkgPrice(){
+  const v=document.getElementById('t-normal-pkg').value;
+  if(!v){ document.getElementById('t-normal-price').value=''; return; }
+  const price=parseInt(v.split('|')[1]);
+  document.getElementById('t-normal-price').value=price;
+  calcTotal();
+}
+ 
+function calcOutsourceMargin(){
+  const c=parseFloat(document.getElementById('t-out-customer').value)||0;
+  const p=parseFloat(document.getElementById('t-out-partner').value)||0;
+  document.getElementById('t-out-margin').value=c-p;
+  calcTotal();
+}
+ 
+function updatePaymentFields(){
+  const t=document.getElementById('t-pay-type').value;
+  document.getElementById('dp-field').style.display=t==='dp'?'block':'none';
+  calcTotal();
+}
+ 
+// Sparepart rows
+let spRows=[];
+function addSparepartRow(){
+  const parts=DB.get('spareparts');
+  const rowId='sp_'+Date.now();
+  spRows.push(rowId);
+  const div=document.createElement('div');
+  div.className='sp-row'; div.id=rowId;
+  div.innerHTML=`
+    <div class="form-group" style="margin:0;">
+      <select onchange="spCalc('${rowId}')">
+        <option value="">-- Select Sparepart --</option>
+        ${parts.map(p=>`<option value="${p.id}|${p.price}">${p.name} — ${fmt(p.price)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <input type="number" value="1" min="1" placeholder="Qty" oninput="spCalc('${rowId}')">
+    </div>
+    <div class="form-group" style="margin:0;">
+      <input type="number" readonly placeholder="Subtotal" style="background:#f8fafc;">
+    </div>
+    <button class="btn btn-danger btn-icon" onclick="removeSpRow('${rowId}')">✕</button>
+  `;
+  document.getElementById('sparepart-rows').appendChild(div);
+}
+function removeSpRow(id){
+  document.getElementById(id).remove();
+  spRows=spRows.filter(x=>x!==id);
+  calcTotal();
+}
+function spCalc(id){
+  const row=document.getElementById(id);
+  const sel=row.querySelector('select').value;
+  if(!sel){ calcTotal(); return; }
+  const price=parseFloat(sel.split('|')[1])||0;
+  const qty=parseFloat(row.querySelectorAll('input')[0].value)||1;
+  row.querySelectorAll('input')[1].value=price*qty;
+  calcTotal();
+}
+function getSparepartTotal(){
+  let t=0;
+  spRows.forEach(id=>{
+    const row=document.getElementById(id);
+    if(!row) return;
+    t+=parseFloat(row.querySelectorAll('input')[1].value)||0;
+  });
+  return t;
+}
+function getServiceCost(){
+  const t=document.getElementById('t-service-type').value;
+  if(t==='normal') return parseFloat(document.getElementById('t-normal-price').value)||0;
+  if(t==='heavy') return parseFloat(document.getElementById('t-heavy-est').value)||0;
+  if(t==='outsource') return parseFloat(document.getElementById('t-out-customer').value)||0;
+  return 0;
+}
+function calcTotal(){
+  const sc=getServiceCost();
+  const sp=getSparepartTotal();
+  const total=sc+sp;
+  const payType=document.getElementById('t-pay-type').value;
+  const dp=payType==='dp'?(parseFloat(document.getElementById('t-dp').value)||0):(payType==='full'?total:0);
+  const balance=total-dp;
+  document.getElementById('sum-service').textContent=fmt(sc);
+  document.getElementById('sum-spareparts').textContent=fmt(sp);
+  document.getElementById('sum-dp').textContent=fmt(dp);
+  document.getElementById('sum-total').textContent=fmt(total);
+  document.getElementById('sum-balance').textContent=fmt(balance);
+}
+ 
+// Heavy phases
+let heavyPhases=[];
+function addHeavyPhase(){
+  const pid='hp_'+Date.now();
+  heavyPhases.push(pid);
+  const div=document.createElement('div');
+  div.style.cssText='display:grid;grid-template-columns:2fr 1fr auto;gap:8px;margin-bottom:8px;align-items:end;';
+  div.id=pid;
+  div.innerHTML=`
+    <div class="form-group" style="margin:0;"><input placeholder="Phase description (e.g. Frame straightening)"></div>
+    <div class="form-group" style="margin:0;"><input type="number" placeholder="Cost (Rp)" oninput="calcTotal()"></div>
+    <button class="btn btn-danger btn-icon" onclick="document.getElementById('${pid}').remove()">✕</button>
+  `;
+  document.getElementById('heavy-phases').appendChild(div);
+}
+ 
+function resetTransactionForm(){
+  ['t-customer','t-vehicle','t-mechanic','t-pay-type','t-pay-method','t-service-type'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  ['t-dp','t-insurance','t-notes','t-normal-price','t-heavy-desc','t-heavy-est','t-out-desc','t-out-customer','t-out-partner','t-out-margin'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('t-date').value=today();
+  document.getElementById('dp-field').style.display='none';
+  ['svc-normal','svc-heavy','svc-outsource'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('sparepart-rows').innerHTML=''; spRows=[];
+  document.getElementById('heavy-phases').innerHTML=''; heavyPhases=[];
+  document.getElementById('t-normal-pkg').value='';
+  ['sum-service','sum-spareparts','sum-dp','sum-total','sum-balance'].forEach(id=>document.getElementById(id).textContent='Rp 0');
+  // re-populate dropdowns
+  populateCustomerDropdown('t-customer');
+  populateMechanicDropdown();
+  populatePartnerDropdown('t-partner');
+}
+ 
+function saveTransaction(){
+  // Validate
+  const rules=[
+    {id:'t-customer',errId:'t-customer-err',msg:'Select customer'},
+    {id:'t-vehicle',errId:'t-vehicle-err',msg:'Select vehicle'},
+    {id:'t-date',errId:'t-date-err',msg:'Date required'},
+    {id:'t-pay-type',errId:'t-paytype-err',msg:'Select payment type'},
+    {id:'t-service-type',errId:'t-svctype-err',msg:'Select service type'},
+  ];
+  const svcType=document.getElementById('t-service-type').value;
+  if(svcType==='outsource') rules.push({id:'t-partner',errId:'t-partner-err',msg:'Select partner'});
+  if(!validate(rules)) return;
+ 
+  const payType=document.getElementById('t-pay-type').value;
+  const sc=getServiceCost();
+  const sp=getSparepartTotal();
+  const total=sc+sp;
+  const dp=payType==='dp'?(parseFloat(document.getElementById('t-dp').value)||0):total;
+ 
+  // Build spareparts array
+  const spartsUsed=[];
+  spRows.forEach(id=>{
+    const row=document.getElementById(id);
+    if(!row) return;
+    const sel=row.querySelector('select').value;
+    if(!sel) return;
+    const [spId,spPrice]=sel.split('|');
+    const spPart=DB.get('spareparts').find(x=>x.id===parseInt(spId));
+    const qty=parseFloat(row.querySelectorAll('input')[0].value)||1;
+    spartsUsed.push({ sparepartId:parseInt(spId), name:spPart?spPart.name:'', price:parseFloat(spPrice), qty, subtotal:parseFloat(spPrice)*qty });
+  });
+ 
+  // Build heavy phases
+  const phases=[];
+  document.querySelectorAll('#heavy-phases > div').forEach(div=>{
+    const inputs=div.querySelectorAll('input');
+    if(inputs[0].value) phases.push({ desc:inputs[0].value, cost:parseFloat(inputs[1].value)||0 });
+  });
+ 
+  const cId=parseInt(document.getElementById('t-customer').value);
+  const vId=parseInt(document.getElementById('t-vehicle').value);
+  const mId=document.getElementById('t-mechanic').value;
+  const cust=DB.get('customers').find(x=>x.id===cId);
+  const veh=DB.get('vehicles').find(x=>x.id===vId);
+  const mec=mId?DB.get('mechanics').find(x=>x.id===parseInt(mId)):null;
+ 
+  // Outsource
+  let outsource=null;
+  if(svcType==='outsource'){
+    const pId=parseInt(document.getElementById('t-partner').value);
+    const partner=DB.get('partners').find(x=>x.id===pId);
+    outsource={
+      partnerId:pId, partnerName:partner?partner.name:'',
+      description:document.getElementById('t-out-desc').value,
+      customerCharge:parseFloat(document.getElementById('t-out-customer').value)||0,
+      partnerCost:parseFloat(document.getElementById('t-out-partner').value)||0,
+      margin:parseFloat(document.getElementById('t-out-margin').value)||0,
+    };
+  }
+ 
+  const txn={
+    id:DB.nextId('transactions'),
+    date:document.getElementById('t-date').value,
+    customerId:cId, customerName:cust?cust.name:'',
+    vehicleId:vId, vehiclePlate:veh?veh.plate:'', vehicleInfo:veh?`${veh.brand} ${veh.model}`:'',
+    mechanicId:mId?parseInt(mId):null, mechanicName:mec?mec.name:'',
+    serviceType:svcType,
+    normalPackage:svcType==='normal'?document.getElementById('t-normal-pkg').value:'',
+    heavyDesc:svcType==='heavy'?document.getElementById('t-heavy-desc').value:'',
+    heavyPhases:phases,
+    insurance:document.getElementById('t-insurance').value,
+    outsource,
+    spareparts:spartsUsed,
+    serviceCost:sc, sparepartTotal:sp,
+    total, dp, balance:total-dp,
+    paymentType:payType,
+    paymentMethod:document.getElementById('t-pay-method').value,
+    notes:document.getElementById('t-notes').value,
+    status:'active',
+  };
+ 
+  const txns=DB.get('transactions');
+  txns.push(txn);
+  DB.set('transactions',txns);
+ 
+  // Auto-create queue
+  const queues=DB.get('queue');
+  queues.push({
+    id:DB.nextId('queue'),
+    txnId:txn.id,
+    queueNo:queues.length+1,
+    plate:veh?veh.plate:'',
+    vehicleInfo:veh?`${veh.brand} ${veh.model}`:'',
+    customerName:cust?cust.name:'',
+    serviceType:svcType,
+    status:'waiting',
+    date:txn.date,
+  });
+  DB.set('queue',queues);
+ 
+  closeModal('modal-transaction');
+  renderTransactions();
+  showToast(`Transaction #${txn.id} saved! Queue added.`);
+}
+ 
+function renderTransactions(){
+  const data=DB.get('transactions');
+  const svcLabel={normal:'Normal',heavy:'Heavy',outsource:'Outsource'};
+  const svcBadge={normal:'badge-blue',heavy:'badge-red',outsource:'badge-purple'};
+  const tbody=document.getElementById('tbl-transactions');
+  tbody.innerHTML=data.length?[...data].reverse().map(t=>`
+    <tr>
+      <td><span class="badge badge-gray">T${String(t.id).padStart(3,'0')}</span></td>
+      <td>${t.date}</td>
+      <td style="font-weight:600;">${t.customerName}</td>
+      <td>${t.vehiclePlate}</td>
+      <td><span class="badge ${svcBadge[t.serviceType]||'badge-gray'}">${svcLabel[t.serviceType]||t.serviceType}</span></td>
+      <td style="font-weight:600;">${fmt(t.total)}</td>
+      <td style="color:var(--success);">${fmt(t.dp)}</td>
+      <td style="color:${t.balance>0?'var(--danger)':'var(--success)'};">${fmt(t.balance)}</td>
+      <td><span class="badge ${t.balance>0?'badge-amber':'badge-green'}">${t.balance>0?'Partial':'Paid'}</span></td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="viewTxnDetail(${t.id})">View</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteTxn(${t.id})">Del</button>
+      </td>
+    </tr>
+  `).join(''):`<tr><td colspan="10" style="text-align:center;color:var(--text-muted);padding:30px;">No transactions yet</td></tr>`;
+}
+ 
+function deleteTxn(id){
+  if(!confirm('Delete this transaction?')) return;
+  DB.set('transactions',DB.get('transactions').filter(x=>x.id!==id));
+  DB.set('queue',DB.get('queue').filter(x=>x.txnId!==id));
+  renderTransactions(); showToast('Transaction deleted','error');
+}
+ 
+function viewTxnDetail(id){
+  const t=DB.get('transactions').find(x=>x.id===id);
+  if(!t) return;
+  const svcLabel={normal:'Normal Service',heavy:'Heavy Service (Accident)',outsource:'Outsource Service'};
+  let html=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:14px;">
+      <div style="color:var(--text-muted);">Transaction ID</div><div><strong>T${String(t.id).padStart(3,'0')}</strong></div>
+      <div style="color:var(--text-muted);">Date</div><div>${t.date}</div>
+      <div style="color:var(--text-muted);">Customer</div><div>${t.customerName}</div>
+      <div style="color:var(--text-muted);">Vehicle</div><div>${t.vehiclePlate} — ${t.vehicleInfo}</div>
+      <div style="color:var(--text-muted);">Mechanic</div><div>${t.mechanicName||'—'}</div>
+      <div style="color:var(--text-muted);">Service Type</div><div>${svcLabel[t.serviceType]}</div>
+      <div style="color:var(--text-muted);">Payment Type</div><div>${t.paymentType==='dp'?'Down Payment':'Full Payment'}</div>
+      <div style="color:var(--text-muted);">Payment Method</div><div>${t.paymentMethod}</div>
+    </div>
+  `;
+  if(t.serviceType==='normal') html+=`<div style="margin-bottom:10px;"><strong>Package:</strong> ${t.normalPackage.split('|')[0]||'—'}</div>`;
+  if(t.serviceType==='heavy'){
+    html+=`<div style="margin-bottom:10px;"><strong>Description:</strong> ${t.heavyDesc}</div>`;
+    if(t.heavyPhases&&t.heavyPhases.length) html+=`<div style="margin-bottom:10px;"><strong>Phases:</strong><ul style="margin:6px 0 0 16px;font-size:13px;">${t.heavyPhases.map(p=>`<li>${p.desc} — ${fmt(p.cost)}</li>`).join('')}</ul></div>`;
+  }
+  if(t.serviceType==='outsource'&&t.outsource){
+    const o=t.outsource;
+    html+=`<div style="background:#f8fafc;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:13px;">
+      <strong>Partner:</strong> ${o.partnerName}<br>
+      <strong>Description:</strong> ${o.description}<br>
+      <strong>Customer Charge:</strong> ${fmt(o.customerCharge)}<br>
+      <strong>Partner Cost:</strong> ${fmt(o.partnerCost)}<br>
+      <strong>Margin:</strong> <span style="color:var(--success);">${fmt(o.margin)}</span>
+    </div>`;
+  }
+  if(t.spareparts&&t.spareparts.length){
+    html+=`<div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;margin-bottom:6px;">Spareparts</div>
+    <table style="width:100%;font-size:13px;margin-bottom:10px;">
+      <thead><tr><th>Part</th><th>Price</th><th>Qty</th><th>Subtotal</th></tr></thead>
+      <tbody>${t.spareparts.map(s=>`<tr><td>${s.name}</td><td>${fmt(s.price)}</td><td>${s.qty}</td><td>${fmt(s.subtotal)}</td></tr>`).join('')}</tbody>
+    </table>`;
+  }
+  html+=`<div style="background:#f0f4f8;border-radius:8px;padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:13px;">
+    <span>Service Cost</span><span style="text-align:right;">${fmt(t.serviceCost)}</span>
+    <span>Spareparts</span><span style="text-align:right;">${fmt(t.sparepartTotal)}</span>
+    <span>Down Payment</span><span style="text-align:right;color:var(--success);">${fmt(t.dp)}</span>
+    <span style="font-weight:700;">Grand Total</span><span style="text-align:right;font-weight:700;color:var(--primary);">${fmt(t.total)}</span>
+    <span>Remaining</span><span style="text-align:right;color:${t.balance>0?'var(--danger)':'var(--success)'};">${fmt(t.balance)}</span>
+  </div>`;
+  document.getElementById('txn-detail-body').innerHTML=html;
+  openModal('modal-txn-detail');
+}
+ 
+// ══════════════════════════════════════════
+//  QUEUE
+// ══════════════════════════════════════════
+function renderQueue(){
+  const data=DB.get('queue');
+  ['waiting','in-progress','done'].forEach(status=>{
+    const colId='q-'+status.replace('-','');
+    // map queue status keys
+    const match=data.filter(q=>q.status===status||(status==='in-progress'&&q.status==='inprogress'));
+    document.getElementById(colId).innerHTML=match.length?match.map(q=>`
+      <div style="background:#f8fafc;border-radius:8px;padding:12px;margin-bottom:8px;border:1px solid var(--border);">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <span style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:16px;">#${q.queueNo}</span>
+          <span class="badge badge-gray" style="font-size:10px;">${q.serviceType?.toUpperCase()}</span>
+        </div>
+        <div style="font-weight:600;font-size:13px;">${q.plate}</div>
+        <div style="font-size:12px;color:var(--text-muted);">${q.customerName}</div>
+        <div style="font-size:12px;color:var(--text-muted);">${q.vehicleInfo}</div>
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+          ${status!=='in-progress'&&status!=='inprogress'?`<button class="btn btn-outline btn-sm" onclick="setQueueStatus(${q.id},'inprogress')">▶ Start</button>`:''}
+          ${status!=='done'?`<button class="btn btn-success btn-sm" onclick="setQueueStatus(${q.id},'done')">✓ Done</button>`:''}
+          <button class="btn btn-danger btn-sm" onclick="deleteQueue(${q.id})">Del</button>
+        </div>
+      </div>
+    `).join(''):`<p style="font-size:13px;color:var(--text-muted);padding:10px 0;">Empty</p>`;
+  });
+}
+function setQueueStatus(id,status){
+  const q=DB.get('queue'); const i=q.findIndex(x=>x.id===id);
+  if(i>-1){ q[i].status=status; DB.set('queue',q); renderQueue(); showToast('Status updated!'); }
+}
+function deleteQueue(id){
+  if(!confirm('Remove from queue?')) return;
+  DB.set('queue',DB.get('queue').filter(x=>x.id!==id));
+  renderQueue(); showToast('Removed from queue','error');
+}
+ 
+// ══════════════════════════════════════════
+//  SPAREPARTS
+// ══════════════════════════════════════════
+let editSpId=null;
+function saveSparepart(){
+  if(!validate([
+    {id:'sp-name',errId:'sp-name-err',msg:'Name required'},
+    {id:'sp-price',errId:'sp-price-err',msg:'Price required'},
+  ])) return;
+  const data=DB.get('spareparts');
+  const obj={
+    id:editSpId||DB.nextId('spareparts'),
+    name:document.getElementById('sp-name').value.trim(),
+    price:parseFloat(document.getElementById('sp-price').value),
+    stock:parseInt(document.getElementById('sp-stock').value)||0,
+    cat:document.getElementById('sp-cat').value,
+  };
+  if(editSpId){ const i=data.findIndex(x=>x.id===editSpId); data[i]=obj; }
+  else data.push(obj);
+  DB.set('spareparts',data); editSpId=null;
+  closeModal('modal-sparepart'); renderSpareparts(); showToast('Sparepart saved!');
+}
+function editSparepart(id){
+  const s=DB.get('spareparts').find(x=>x.id===id); editSpId=id;
+  document.getElementById('modal-sp-title').textContent='Edit Sparepart';
+  document.getElementById('sp-name').value=s.name;
+  document.getElementById('sp-price').value=s.price;
+  document.getElementById('sp-stock').value=s.stock;
+  document.getElementById('sp-cat').value=s.cat;
+  openModal('modal-sparepart');
+}
+function deleteSparepart(id){
+  if(!confirm('Delete this sparepart?')) return;
+  DB.set('spareparts',DB.get('spareparts').filter(x=>x.id!==id));
+  renderSpareparts(); showToast('Sparepart deleted','error');
+}
+function renderSpareparts(){
+  const data=DB.get('spareparts');
+  const catBadge={engine:'badge-red',brakes:'badge-amber',electrical:'badge-blue',filters:'badge-green',body:'badge-purple',other:'badge-gray'};
+  const tbody=document.getElementById('tbl-spareparts');
+  tbody.innerHTML=data.length?data.map(s=>`
+    <tr>
+      <td><span class="badge badge-gray">SP${String(s.id).padStart(3,'0')}</span></td>
+      <td style="font-weight:600;">${s.name} <span class="badge ${catBadge[s.cat]||'badge-gray'}" style="margin-left:4px;font-size:10px;">${s.cat}</span></td>
+      <td>${fmt(s.price)}</td>
+      <td>${s.stock} pcs</td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="editSparepart(${s.id})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteSparepart(${s.id})">Del</button>
+      </td>
+    </tr>
+  `).join(''):`<tr><td colspan="5" style="text-align:center;padding:30px;color:var(--text-muted);">No spareparts</td></tr>`;
+}
+ 
+// ══════════════════════════════════════════
+//  MECHANICS
+// ══════════════════════════════════════════
+let editMecId=null;
+function saveMechanic(){
+  if(!validate([
+    {id:'mec-name',errId:'mec-name-err',msg:'Name required'},
+    {id:'mec-phone',errId:'mec-phone-err',msg:'Phone required'},
+  ])) return;
+  const data=DB.get('mechanics');
+  const obj={
+    id:editMecId||DB.nextId('mechanics'),
+    name:document.getElementById('mec-name').value.trim(),
+    phone:document.getElementById('mec-phone').value.trim(),
+    spec:document.getElementById('mec-spec').value,
+    status:document.getElementById('mec-status').value,
+  };
+  if(editMecId){ const i=data.findIndex(x=>x.id===editMecId); data[i]=obj; }
+  else data.push(obj);
+  DB.set('mechanics',data); editMecId=null;
+  closeModal('modal-mechanic'); renderMechanics(); showToast('Mechanic saved!');
+}
+function editMechanic(id){
+  const m=DB.get('mechanics').find(x=>x.id===id); editMecId=id;
+  document.getElementById('modal-mec-title').textContent='Edit Mechanic';
+  document.getElementById('mec-name').value=m.name;
+  document.getElementById('mec-phone').value=m.phone;
+  document.getElementById('mec-spec').value=m.spec;
+  document.getElementById('mec-status').value=m.status;
+  openModal('modal-mechanic');
+}
+function deleteMechanic(id){
+  if(!confirm('Delete this mechanic?')) return;
+  DB.set('mechanics',DB.get('mechanics').filter(x=>x.id!==id));
+  renderMechanics(); showToast('Mechanic deleted','error');
+}
+function renderMechanics(){
+  const data=DB.get('mechanics');
+  const statusMap={available:'badge-green',busy:'badge-amber',off:'badge-gray'};
+  const statusLabel={available:'Available',busy:'Busy',off:'Off Duty'};
+  const tbody=document.getElementById('tbl-mechanics');
+  tbody.innerHTML=data.length?data.map(m=>`
+    <tr>
+      <td><span class="badge badge-gray">M${String(m.id).padStart(3,'0')}</span></td>
+      <td style="font-weight:600;">${m.name}</td>
+      <td>${m.phone}</td>
+      <td>${m.spec}</td>
+      <td><span class="badge ${statusMap[m.status]||'badge-gray'}">${statusLabel[m.status]||m.status}</span></td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="editMechanic(${m.id})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteMechanic(${m.id})">Del</button>
+      </td>
+    </tr>
+  `).join(''):`<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted);">No mechanics</td></tr>`;
+}
+ 
+// ══════════════════════════════════════════
+//  PARTNERS
+// ══════════════════════════════════════════
+let editParId=null;
+function savePartner(){
+  if(!validate([
+    {id:'par-name',errId:'par-name-err',msg:'Name required'},
+    {id:'par-contact',errId:'par-contact-err',msg:'Contact required'},
+  ])) return;
+  const data=DB.get('partners');
+  const obj={
+    id:editParId||DB.nextId('partners'),
+    name:document.getElementById('par-name').value.trim(),
+    address:document.getElementById('par-addr').value.trim(),
+    contact:document.getElementById('par-contact').value.trim(),
+    spec:document.getElementById('par-spec').value.trim(),
+  };
+  if(editParId){ const i=data.findIndex(x=>x.id===editParId); data[i]=obj; }
+  else data.push(obj);
+  DB.set('partners',data); editParId=null;
+  closeModal('modal-partner'); renderPartners(); showToast('Partner saved!');
+}
+function editPartner(id){
+  const p=DB.get('partners').find(x=>x.id===id); editParId=id;
+  document.getElementById('modal-par-title').textContent='Edit Partner';
+  document.getElementById('par-name').value=p.name;
+  document.getElementById('par-addr').value=p.address;
+  document.getElementById('par-contact').value=p.contact;
+  document.getElementById('par-spec').value=p.spec;
+  openModal('modal-partner');
+}
+function deletePartner(id){
+  if(!confirm('Delete this partner?')) return;
+  DB.set('partners',DB.get('partners').filter(x=>x.id!==id));
+  renderPartners(); showToast('Partner deleted','error');
+}
+function renderPartners(){
+  const data=DB.get('partners');
+  const tbody=document.getElementById('tbl-partners');
+  tbody.innerHTML=data.length?data.map(p=>`
+    <tr>
+      <td><span class="badge badge-purple">P${String(p.id).padStart(3,'0')}</span></td>
+      <td style="font-weight:600;">${p.name}</td>
+      <td>${p.address||'—'}</td>
+      <td>${p.contact}</td>
+      <td>${p.spec||'—'}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="editPartner(${p.id})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deletePartner(${p.id})">Del</button>
+      </td>
+    </tr>
+  `).join(''):`<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted);">No partners yet</td></tr>`;
+}
+ 
+// ══════════════════════════════════════════
+//  HISTORY
+// ══════════════════════════════════════════
+function renderHistory(){
+  const data=DB.get('transactions');
+  const svcLabel={normal:'Normal',heavy:'Heavy',outsource:'Outsource'};
+  const svcBadge={normal:'badge-blue',heavy:'badge-red',outsource:'badge-purple'};
+  const tbody=document.getElementById('tbl-history');
+  tbody.innerHTML=data.length?[...data].reverse().map(t=>`
+    <tr>
+      <td>${t.date}</td>
+      <td><span class="badge badge-gray">T${String(t.id).padStart(3,'0')}</span></td>
+      <td>${t.customerName}</td>
+      <td>${t.vehiclePlate}</td>
+      <td><span class="badge ${svcBadge[t.serviceType]||'badge-gray'}">${svcLabel[t.serviceType]}</span></td>
+      <td style="font-size:12px;">${t.spareparts&&t.spareparts.length?t.spareparts.map(s=>s.name).join(', '):'—'}</td>
+      <td>${t.mechanicName||'—'}</td>
+      <td style="font-weight:600;">${fmt(t.total)}</td>
+    </tr>
+  `).join(''):`<tr><td colspan="8" style="text-align:center;padding:30px;color:var(--text-muted);">No history yet</td></tr>`;
+}
+ 
+// ══════════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════════
+function renderDashboard(){
+  const txns=DB.get('transactions');
+  const queue=DB.get('queue');
+  const totalRev=txns.reduce((a,t)=>a+t.dp,0);
+  const totalProfit=txns.filter(t=>t.serviceType==='outsource').reduce((a,t)=>a+(t.outsource?t.outsource.margin:0),0);
+  const activeQ=queue.filter(q=>q.status==='waiting'||q.status==='inprogress').length;
+  document.getElementById('dash-stats').innerHTML=`
+    <div class="stat-card">
+      <div class="stat-icon ic-blue"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+      <div class="stat-label">Total Transactions</div>
+      <div class="stat-value">${txns.length}</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon ic-green"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+      <div class="stat-label">Total Revenue (DP)</div>
+      <div class="stat-value" style="font-size:18px;">${fmt(totalRev)}</div>
+      <div class="stat-sub">Collected payments</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon ic-amber"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+      <div class="stat-label">Outsource Profit</div>
+      <div class="stat-value" style="font-size:18px;">${fmt(totalProfit)}</div>
+      <div class="stat-sub">Margin from outsourcing</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon ic-red"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></div>
+      <div class="stat-label">Active Queue</div>
+      <div class="stat-value">${activeQ}</div>
+      <div class="stat-sub">Vehicles in service</div>
+    </div>
+  `;
+  // Queue summary
+  const activeQItems=queue.filter(q=>q.status==='waiting'||q.status==='inprogress').slice(0,5);
+  const svcBadge={normal:'badge-blue',heavy:'badge-red',outsource:'badge-purple'};
+  document.getElementById('dash-queue').innerHTML=activeQItems.length?activeQItems.map(q=>`
+    <tr>
+      <td><strong>#${q.queueNo}</strong></td>
+      <td>${q.plate}</td>
+      <td><span class="badge ${svcBadge[q.serviceType]||'badge-gray'}" style="font-size:10px;">${q.serviceType}</span></td>
+      <td><span class="badge ${q.status==='inprogress'?'badge-blue':'badge-amber'}">${q.status==='inprogress'?'In Progress':'Waiting'}</span></td>
+    </tr>
+  `).join(''):`<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px;">No active queue</td></tr>`;
+  // Recent txn
+  const recent=[...txns].reverse().slice(0,5);
+  document.getElementById('dash-txn').innerHTML=recent.length?recent.map(t=>`
+    <tr>
+      <td>T${String(t.id).padStart(3,'0')}</td>
+      <td>${t.customerName}</td>
+      <td><span class="badge ${svcBadge[t.serviceType]||'badge-gray'}" style="font-size:10px;">${t.serviceType}</span></td>
+      <td style="font-weight:600;">${fmt(t.total)}</td>
+    </tr>
+  `).join(''):`<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:20px;">No transactions</td></tr>`;
+}
+ 
+// ══════════════════════════════════════════
+//  DROPDOWN HELPERS
+// ══════════════════════════════════════════
+function populateCustomerDropdown(selId){
+  const sel=document.getElementById(selId);
+  const val=sel.value;
+  sel.innerHTML='<option value="">-- Select Customer --</option>';
+  DB.get('customers').forEach(c=>sel.innerHTML+=`<option value="${c.id}" ${c.id==val?'selected':''}>${c.name}</option>`);
+}
+function populateMechanicDropdown(){
+  const sel=document.getElementById('t-mechanic');
+  sel.innerHTML='<option value="">-- Select Mechanic --</option>';
+  DB.get('mechanics').filter(m=>m.status!=='off').forEach(m=>sel.innerHTML+=`<option value="${m.id}">${m.name} (${m.spec})</option>`);
+}
+function populatePartnerDropdown(selId){
+  const sel=document.getElementById(selId);
+  sel.innerHTML='<option value="">-- Select Partner --</option>';
+  DB.get('partners').forEach(p=>sel.innerHTML+=`<option value="${p.id}">${p.name}</option>`);
+}
+ 
+// ══════════════════════════════════════════
+//  RENDER MAP
+// ══════════════════════════════════════════
+const renders={
+  dashboard:renderDashboard,
+  customers:renderCustomers,
+  vehicles:renderVehicles,
+  transactions:renderTransactions,
+  queue:renderQueue,
+  spareparts:renderSpareparts,
+  mechanics:renderMechanics,
+  partners:renderPartners,
+  history:renderHistory,
+};
+ 
+// ══════════════════════════════════════════
+//  OPEN MODAL HOOKS
+// ══════════════════════════════════════════
+const origOpenModal=openModal;
+window.openModal=function(id){
+  if(id==='modal-customer'){
+    if(!editCustomerId){
+      document.getElementById('modal-customer-title').textContent='Add Customer';
+      ['c-name','c-phone','c-email','c-ktp','c-address'].forEach(x=>document.getElementById(x).value='');
+      ['c-name-err','c-phone-err'].forEach(x=>document.getElementById(x).textContent='');
+    }
+  }
+  if(id==='modal-vehicle'){
+    if(!editVehicleId){
+      document.getElementById('modal-vehicle-title').textContent='Add Vehicle';
+      ['v-plate','v-model','v-year','v-color','v-engine'].forEach(x=>document.getElementById(x).value='');
+      populateCustomerDropdown('v-customer');
+    }
+  }
+  if(id==='modal-sparepart'){
+    if(!editSpId){
+      document.getElementById('modal-sp-title').textContent='Add Sparepart';
+      ['sp-name','sp-price','sp-stock'].forEach(x=>document.getElementById(x).value='');
+    }
+  }
+  if(id==='modal-mechanic'){
+    if(!editMecId){
+      document.getElementById('modal-mec-title').textContent='Add Mechanic';
+      ['mec-name','mec-phone'].forEach(x=>document.getElementById(x).value='');
+    }
+  }
+  if(id==='modal-partner'){
+    if(!editParId){
+      document.getElementById('modal-par-title').textContent='Add Partner Workshop';
+      ['par-name','par-addr','par-contact','par-spec'].forEach(x=>{ const el=document.getElementById(x); if(el) el.value=''; });
+    }
+  }
+  if(id==='modal-transaction') resetTransactionForm();
+  document.getElementById(id).classList.add('open');
+};
+ 
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay=>{
+  overlay.addEventListener('click',e=>{ if(e.target===overlay){ editCustomerId=null;editVehicleId=null;editSpId=null;editMecId=null;editParId=null; overlay.classList.remove('open'); } });
+});
+ 
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+document.getElementById('header-date').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+seedDefaults();
+renderDashboard();
+</script>
+</body>
+</html>
